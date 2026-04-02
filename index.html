@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Quad 4 Tracker</title>
+<style>
+:root{--navy:#1B2A4A;--blue:#2E75B6;--lb:#D6E4F0;--green:#22C55E;--gbg:#DCFCE7;--yellow:#F59E0B;--ybg:#FEF3C7;--red:#EF4444;--rbg:#FEE2E2;--purple:#7C3AED;--pbg:#EDE9FE;--gray:#F3F4F6;--dg:#6B7280;--white:#FFF;--sh:0 1px 3px rgba(0,0,0,.1);--shl:0 4px 12px rgba(0,0,0,.12);--rad:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray);color:#1F2937;min-height:100vh;min-height:100dvh;padding-bottom:72px;-webkit-tap-highlight-color:transparent}
+.hdr{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:100;box-shadow:var(--shl)}
+.hdr h1{font-size:17px;font-weight:700}
+.hdr .sub{font-size:11px;opacity:.7;margin-top:1px}
+.ubar{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.usel{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;outline:none}
+.usel option{color:#1F2937;background:#fff}
+.ddt{font-size:11px;opacity:.6}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:6px 0 max(env(safe-area-inset-bottom),6px);box-shadow:0 -2px 10px rgba(0,0,0,.08);z-index:100}
+.nb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 6px;border:0;background:0;color:var(--dg);font-size:9px;font-weight:500;cursor:pointer}
+.nb.on{color:var(--blue)}
+.nb svg{width:20px;height:20px}
+.tc{display:none;padding:14px}
+.tc.on{display:block}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.kc{background:#fff;border-radius:var(--rad);padding:12px;box-shadow:var(--sh);text-align:center}
+.kc .kl{font-size:10px;color:var(--dg);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kc .kv{font-size:26px;font-weight:800;margin-top:2px}
+.kc.gn .kv{color:var(--green)}.kc.yl .kv{color:var(--yellow)}.kc.rd .kv{color:var(--red)}.kc.pr .kv{color:var(--purple)}.kc.bl .kv{color:var(--blue)}.kc.nv .kv{color:var(--navy)}
+.sec{background:#fff;border-radius:var(--rad);padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.st{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.cc{background:#fff;border-radius:var(--rad);padding:12px;margin-bottom:8px;box-shadow:var(--sh);border-left:4px solid var(--blue);cursor:pointer;transition:transform .1s}
+.cc:active{transform:scale(.98)}
+.cc.brd{border-left-color:var(--red)}.cc.done{border-left-color:var(--green)}
+.ct{display:flex;justify-content:space-between;align-items:start}
+.cn{font-size:14px;font-weight:700;color:var(--navy)}
+.co{font-size:11px;color:var(--dg);margin-top:1px}
+.cm{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.bg{display:inline-flex;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600}
+.bg-s{background:var(--lb);color:var(--navy)}
+.bg-ip{background:var(--ybg);color:#92400E}.bg-cp{background:var(--gbg);color:#166534}.bg-bl{background:var(--rbg);color:#991B1B}.bg-ns{background:var(--gray);color:var(--dg)}
+.bg-hi{background:var(--rbg);color:#991B1B}.bg-md{background:var(--ybg);color:#92400E}.bg-lo{background:var(--gbg);color:#166534}
+.bg-pr{background:var(--pbg);color:var(--purple)}
+.ca{font-size:11px;color:var(--dg);margin-top:6px}
+.ca strong{color:var(--navy)}
+.pb{height:5px;background:#E5E7EB;border-radius:3px;margin-top:6px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .3s}
+.pf.lo{background:var(--red)}.pf.mi{background:var(--yellow)}.pf.hi{background:var(--green)}
+.tkc{background:#fff;border-radius:var(--rad);padding:10px 12px;margin-bottom:6px;box-shadow:var(--sh);display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.tkl{flex:1}.tkt{font-size:12px;font-weight:600;color:#1F2937}.tks{font-size:10px;color:var(--dg);margin-top:2px}
+.tkd{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tkd.ov{background:var(--rbg);color:#991B1B}.tkd.sn{background:var(--ybg);color:#92400E}.tkd.ok{background:var(--gbg);color:#166534}
+.tmc{background:#fff;border-radius:var(--rad);padding:12px;margin-bottom:8px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+.ti{flex:1}.tn{font-size:13px;font-weight:700;color:var(--navy)}.tr{font-size:10px;color:var(--dg)}
+.ts{display:flex;gap:8px;margin-top:3px}.tst{font-size:10px;color:var(--dg)}.tst strong{color:#1F2937}
+.wb{font-size:10px;font-weight:600;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.wf{background:var(--gbg);color:#166534}.wbl{background:var(--ybg);color:#92400E}.wo{background:var(--rbg);color:#991B1B}
+.ai{padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:12px}
+.ai:last-child{border:0}
+.at{font-size:10px;color:var(--dg)}.atx{margin-top:2px}.atx strong{color:var(--navy)}
+.ao{text-decoration:line-through;color:var(--dg)}.an{color:var(--green);font-weight:600}
+.pc{background:#fff;border-radius:var(--rad);padding:12px;margin-bottom:8px;box-shadow:var(--sh)}
+.pcn{font-size:13px;font-weight:700;color:var(--navy)}.pcd{font-size:10px;color:var(--dg);margin-top:1px}
+.psg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.ps{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 7px;border-radius:5px}
+.ps.dn{background:var(--gbg);color:#166534}.ps.wp{background:var(--ybg);color:#92400E}.ps.pd{background:var(--gray);color:var(--dg)}
+.pip{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F3F4F6;font-size:12px}
+.pip:last-child{border:0}
+.pipc{min-width:24px;height:24px;background:var(--lb);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:12px}
+.pipb{flex:0 0 70px;margin-left:8px;height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden}
+.pipf{height:100%;background:var(--blue);border-radius:3px}
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.mo.sh{display:flex}
+.md{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:18px;animation:su .3s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{width:36px;height:4px;background:#D1D5DB;border-radius:2px;margin:0 auto 14px}
+.md h2{font-size:16px;color:var(--navy);margin-bottom:14px}
+.fg{margin-bottom:12px}
+.fl{font-size:11px;font-weight:600;color:var(--dg);margin-bottom:3px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.fi,.fs,.fta{width:100%;padding:9px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:#1F2937;outline:0}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--blue)}
+.fta{resize:vertical;min-height:50px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;padding:11px 16px;border:0;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;width:100%;transition:opacity .15s}
+.btn:active{opacity:.8}
+.bp{background:var(--blue);color:#fff}
+.bs{background:var(--green);color:#fff}
+.bo{background:#fff;color:var(--navy);border:1.5px solid #E5E7EB}
+.br{display:flex;gap:8px;margin-top:14px}
+.br .btn{flex:1}
+.fab{position:fixed;bottom:78px;right:14px;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;border:0;font-size:26px;box-shadow:var(--shl);cursor:pointer;z-index:50;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.9)}
+.sb{position:relative;margin-bottom:10px}
+.sb input{width:100%;padding:9px 10px 9px 34px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:13px;outline:0;background:#fff}
+.sb input:focus{border-color:var(--blue)}
+.sb svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--dg)}
+.fc{display:flex;gap:5px;overflow-x:auto;padding:3px 0 10px;-webkit-overflow-scrolling:touch}
+.fch{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:600;border:1.5px solid #E5E7EB;background:#fff;color:var(--dg);white-space:nowrap;cursor:pointer}
+.fch.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Install banner */
+.ibanner{display:none;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:12px 16px;margin:-14px -14px 14px;border-radius:0 0 var(--rad) var(--rad);text-align:center;font-size:13px;cursor:pointer}
+.ibanner.sh{display:block}
+.ibanner strong{display:block;margin-bottom:4px}
+.ibanner small{opacity:.7}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Quad 4 Consulting</h1>
+  <div class="sub">Client Pipeline & Task Tracker</div>
+  <div class="ubar">
+    <select class="usel" id="curUser" onchange="switchUser()">
+      <option value="Satish">Satish (Sales)</option>
+      <option value="Priya">Priya (Analyst)</option>
+      <option value="Raj">Raj (Editor)</option>
+      <option value="Vikram">Vikram (Ops)</option>
+      <option value="Meera">Meera (Legal)</option>
+    </select>
+    <span class="ddt" id="ddt"></span>
+  </div>
+</div>
+
+<div class="tc on" id="tab-dash">
+  <div class="ibanner" id="installBanner" onclick="installApp()">
+    <strong>Install Quad 4 Tracker</strong>
+    <small>Add to home screen for the full app experience</small>
+  </div>
+  <div class="kgrid" id="kpiG"></div>
+  <div class="sec"><div class="st">&#9654; Pipeline by Stage</div><div id="pipS"></div></div>
+  <div class="sec"><div class="st">&#9200; Recent Activity</div><div id="actF"></div></div>
+</div>
+
+<div class="tc" id="tab-pipe">
+  <div class="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="srcC" placeholder="Search clients..." oninput="rClients()"></div>
+  <div class="fc" id="sFilt">
+    <button class="fch on" onclick="fStat('all',this)">All</button>
+    <button class="fch" onclick="fStat('In Progress',this)">In Progress</button>
+    <button class="fch" onclick="fStat('Completed',this)">Completed</button>
+    <button class="fch" onclick="fStat('Blocked',this)">Blocked</button>
+    <button class="fch" onclick="fStat('Not Started',this)">Not Started</button>
+  </div>
+  <div id="cList"></div>
+</div>
+
+<div class="tc" id="tab-task">
+  <div class="fc" id="tFilt">
+    <button class="fch on" onclick="fTask('all',this)">All</button>
+    <button class="fch" onclick="fTask('mine',this)">My Tasks</button>
+    <button class="fch" onclick="fTask('overdue',this)">Overdue</button>
+    <button class="fch" onclick="fTask('Blocked',this)">Blocked</button>
+  </div>
+  <div id="tList"></div>
+</div>
+
+<div class="tc" id="tab-team"><div id="tmList"></div></div>
+<div class="tc" id="tab-pod"><div id="pdList"></div></div>
+
+<button class="fab" onclick="openAdd()">+</button>
+
+<div class="bnav">
+  <button class="nb on" onclick="sTab('dash',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+  <button class="nb" onclick="sTab('pipe',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Pipeline</button>
+  <button class="nb" onclick="sTab('task',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks</button>
+  <button class="nb" onclick="sTab('team',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Team</button>
+  <button class="nb" onclick="sTab('pod',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>Podcast</button>
+</div>
+
+<div class="mo" id="moO" onclick="clMo(event)"><div class="md" id="moC"></div></div>
+
+<script>
+// ─── PWA SERVICE WORKER ───
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+
+// ─── INSTALL PROMPT ───
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.add('sh')});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('installBanner').classList.remove('sh')})}}
+window.addEventListener('appinstalled',()=>{document.getElementById('installBanner').classList.remove('sh')});
+
+// ─── DATA ───
+const ST=["1. Invite to Podcast","2. Pre-Analysis","3. Podcast Recording","4. Generate AI Report","5. Edit Podcast","6. Send for Approval","7. Revisions","8. Scope of Work","9. Contract Signed","10. Counter Sign","11. Implementation"];
+const STATS=["Not Started","In Progress","Completed","Blocked"];
+const PRI=["High","Medium","Low"];
+const TM=[{n:"Satish",r:"Sales",c:"#2E75B6"},{n:"Priya",r:"Analyst",c:"#7C3AED"},{n:"Raj",r:"Editor",c:"#22C55E"},{n:"Vikram",r:"Ops",c:"#F59E0B"},{n:"Meera",r:"Legal",c:"#EF4444"}];
+
+let curU="Satish",sFlt="all",tFlt="all";
+
+// ─── PERSISTENCE ───
+function save(){try{localStorage.setItem('q4_clients',JSON.stringify(clients));localStorage.setItem('q4_tasks',JSON.stringify(tasks));localStorage.setItem('q4_pods',JSON.stringify(pods));localStorage.setItem('q4_log',JSON.stringify(aLog));localStorage.setItem('q4_user',curU)}catch(e){}}
+function load(){try{let c=localStorage.getItem('q4_clients');if(c)clients=JSON.parse(c);let t=localStorage.getItem('q4_tasks');if(t)tasks=JSON.parse(t);let p=localStorage.getItem('q4_pods');if(p)pods=JSON.parse(p);let l=localStorage.getItem('q4_log');if(l)aLog=JSON.parse(l);let u=localStorage.getItem('q4_user');if(u){curU=u;document.getElementById('curUser').value=u}}catch(e){}}
+
+let clients=[
+  {id:1,name:"Aisha Patel",comp:"BrightPath Analytics",contact:"aisha@brightpath.com",src:"LinkedIn",stage:"6. Send for Approval",status:"In Progress",owner:"Satish",pri:"High",start:"2026-01-05",end:"2026-04-30",updBy:"Satish",updDt:"2026-04-01",next:"Await client feedback on report",follow:"2026-04-05",notes:"Enterprise client, strong potential"},
+  {id:2,name:"Marcus Chen",comp:"NovaTech Solutions",contact:"marcus@novatech.io",src:"Referral",stage:"9. Contract Signed",status:"In Progress",owner:"Priya",pri:"High",start:"2026-01-10",end:"2026-05-15",updBy:"Priya",updDt:"2026-04-02",next:"Prepare counter-sign",follow:"2026-04-03",notes:"Referred by James Wright"},
+  {id:3,name:"Sofia Rodriguez",comp:"GreenLeaf Ventures",contact:"sofia@greenleaf.co",src:"Website",stage:"3. Podcast Recording",status:"In Progress",owner:"Satish",pri:"Medium",start:"2026-02-01",end:"2026-05-30",updBy:"Raj",updDt:"2026-03-30",next:"Schedule podcast session",follow:"2026-04-08",notes:"Sustainability-focused startup"},
+  {id:4,name:"James Wright",comp:"Atlas Freight Corp",contact:"james@atlasfreight.com",src:"Cold Outreach",stage:"11. Implementation",status:"Completed",owner:"Vikram",pri:"Medium",start:"2025-10-01",end:"2026-03-01",updBy:"Vikram",updDt:"2026-03-15",next:"Project complete — nurture for upsell",follow:"2026-06-01",notes:"Full implementation delivered"},
+  {id:5,name:"Lena Okonkwo",comp:"Pulse Health",contact:"lena@pulsehealth.ng",src:"Event",stage:"1. Invite to Podcast",status:"Not Started",owner:"Meera",pri:"Low",start:"",end:"",updBy:"Meera",updDt:"2026-03-28",next:"Send initial podcast invite",follow:"2026-04-10",notes:"Met at HealthTech Summit"},
+];
+let tasks=[
+  {id:"T-001",client:"Sofia Rodriguez",stage:"2. Pre-Analysis",desc:"Complete financial pre-analysis",to:"Priya",by:"Satish",status:"In Progress",pri:"Medium",start:"2026-03-16",due:"2026-04-05",done:"",dep:"",com:"Awaiting financials from client"},
+  {id:"T-002",client:"Marcus Chen",stage:"5. Edit Podcast",desc:"Edit podcast episode for publishing",to:"Raj",by:"Satish",status:"Completed",pri:"High",start:"2026-01-19",due:"2026-01-25",done:"2026-01-24",dep:"",com:"Published to YouTube"},
+  {id:"T-003",client:"Marcus Chen",stage:"8. Scope of Work",desc:"Draft SOW document",to:"Satish",by:"Priya",status:"In Progress",pri:"High",start:"2026-02-08",due:"2026-04-04",done:"",dep:"Depends on T-002",com:"Final review pending"},
+  {id:"T-004",client:"Lena Okonkwo",stage:"1. Invite to Podcast",desc:"Send podcast invitation email",to:"Meera",by:"Satish",status:"Not Started",pri:"Low",start:"2026-03-28",due:"2026-04-12",done:"",dep:"",com:"Coordinate Lagos timezone"},
+  {id:"T-005",client:"Aisha Patel",stage:"6. Send for Approval",desc:"Send AI report + video to client",to:"Satish",by:"Vikram",status:"Blocked",pri:"High",start:"2026-03-25",due:"2026-04-02",done:"",dep:"Waiting on final edit",com:"Editor needs 1 more day"},
+];
+let pods=[
+  {client:"Aisha Patel",comp:"BrightPath Analytics",rec:"2026-01-15",pre:"Done",recording:"Done",edit:"Done",social:"Done",editor:"Raj",notes:"Published — 2.4K views"},
+  {client:"Marcus Chen",comp:"NovaTech Solutions",rec:"2026-01-18",pre:"Done",recording:"Done",edit:"Done",social:"Done",editor:"Raj",notes:"Top performer — 3.1K views"},
+  {client:"Sofia Rodriguez",comp:"GreenLeaf Ventures",rec:"2026-03-15",pre:"Done",recording:"Done",edit:"In Progress",social:"Not Started",editor:"Meera",notes:"Editing in progress"},
+  {client:"James Wright",comp:"Atlas Freight Corp",rec:"2025-10-12",pre:"Done",recording:"Done",edit:"Done",social:"Done",editor:"Raj",notes:"Good client conversion"},
+  {client:"Lena Okonkwo",comp:"Pulse Health",rec:"",pre:"Not Started",recording:"Not Started",edit:"Not Started",social:"Not Started",editor:"Meera",notes:"Pending podcast invite"},
+];
+let aLog=[
+  {t:"Apr 1, 9:15 AM",cl:"Marcus Chen",f:"Stage",ov:"8. Scope of Work",nv:"9. Contract Signed",u:"Priya",cm:"Client signed"},
+  {t:"Apr 1, 11:30 AM",cl:"Aisha Patel",f:"Status",ov:"Not Started",nv:"In Progress",u:"Satish",cm:"Started review"},
+  {t:"Apr 1, 2:00 PM",cl:"Sofia Rodriguez",f:"Owner",ov:"Satish",nv:"Raj",u:"Satish",cm:"Reassigned editing"},
+  {t:"Mar 30, 10:45 AM",cl:"Lena Okonkwo",f:"Priority",ov:"Medium",nv:"Low",u:"Meera",cm:"Client travel delay"},
+  {t:"Mar 28, 4:20 PM",cl:"James Wright",f:"Stage",ov:"10. Counter Sign",nv:"11. Implementation",u:"Vikram",cm:"Project kicked off"},
+];
+
+load();
+
+// ─── HELPERS ───
+function gProg(s){return Math.round(((ST.indexOf(s)+1)/11)*100)}
+function dRem(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);return Math.ceil((dd-t)/864e5)}
+function fmtD(d){if(!d)return"—";const dt=new Date(d);return dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+function stCls(s){return s==="Completed"?"bg-cp":s==="In Progress"?"bg-ip":s==="Blocked"?"bg-bl":"bg-ns"}
+function prCls(p){return p==="High"?"bg-hi":p==="Medium"?"bg-md":"bg-lo"}
+function logA(cl,f,ov,nv){const n=new Date(),ts=n.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});aLog.unshift({t:ts,cl,f,ov,nv,u:curU,cm:"Updated via app"});if(aLog.length>200)aLog.length=200;save()}
+
+// ─── NAV ───
+function sTab(t,b){document.querySelectorAll('.tc').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('tab-'+t).classList.add('on');b.classList.add('on');rAll()}
+function switchUser(){curU=document.getElementById('curUser').value;save();rAll()}
+
+// ─── DASHBOARD ───
+function rDash(){
+  const ip=clients.filter(c=>c.status==="In Progress").length,cp=clients.filter(c=>c.status==="Completed").length,bl=clients.filter(c=>c.status==="Blocked").length;
+  const ot=tasks.filter(t=>t.status!=="Completed"&&dRem(t.due)!==null&&dRem(t.due)<0).length,at=tasks.filter(t=>t.status==="In Progress").length;
+  document.getElementById('kpiG').innerHTML=`
+    <div class="kc nv"><div class="kl">Total Clients</div><div class="kv">${clients.length}</div></div>
+    <div class="kc gn"><div class="kl">Completed</div><div class="kv">${cp}</div></div>
+    <div class="kc yl"><div class="kl">Active Tasks</div><div class="kv">${at}</div></div>
+    <div class="kc rd"><div class="kl">Overdue</div><div class="kv">${ot}</div></div>
+    <div class="kc pr"><div class="kl">Blocked</div><div class="kv">${bl}</div></div>
+    <div class="kc bl"><div class="kl">In Pipeline</div><div class="kv">${clients.length-cp}</div></div>`;
+  const mx=Math.max(...ST.map(s=>clients.filter(c=>c.stage===s).length),1);
+  document.getElementById('pipS').innerHTML=ST.map(s=>{const n=clients.filter(c=>c.stage===s).length;return`<div class="pip"><span style="flex:1;font-size:12px">${s.replace(/^\d+\.\s/,'')}</span><span class="pipc">${n}</span><div class="pipb"><div class="pipf" style="width:${(n/mx)*100}%"></div></div></div>`}).join('');
+  document.getElementById('actF').innerHTML=aLog.slice(0,8).map(a=>`<div class="ai"><div class="at">${a.t} &middot; ${a.u}</div><div class="atx"><strong>${a.cl}</strong> — ${a.f}: <span class="ao">${a.ov}</span> &rarr; <span class="an">${a.nv}</span></div></div>`).join('');
+}
+
+// ─── PIPELINE ───
+function fStat(s,b){sFlt=s;document.querySelectorAll('#sFilt .fch').forEach(x=>x.classList.remove('on'));b.classList.add('on');rClients()}
+function rClients(){
+  const q=(document.getElementById('srcC')?.value||'').toLowerCase();
+  let ls=clients.filter(c=>{const ms=!q||c.name.toLowerCase().includes(q)||c.comp.toLowerCase().includes(q);const mf=sFlt==='all'||c.status===sFlt;return ms&&mf});
+  document.getElementById('cList').innerHTML=ls.map(c=>{const p=gProg(c.stage),pc=p>=75?'hi':p>=25?'mi':'lo',bc=c.status==='Blocked'?'brd':c.status==='Completed'?'done':'';
+    return`<div class="cc ${bc}" onclick='oEC(${c.id})'><div class="ct"><div><div class="cn">${c.name}</div><div class="co">${c.comp}</div></div><span class="bg ${prCls(c.pri)}">${c.pri}</span></div><div class="cm"><span class="bg bg-s">${c.stage.replace(/^\d+\.\s/,'')}</span><span class="bg ${stCls(c.status)}">${c.status}</span><span class="bg bg-pr">${p}%</span></div><div class="pb"><div class="pf ${pc}" style="width:${p}%"></div></div><div class="ca"><strong>Next:</strong> ${c.next} &middot; <strong>Owner:</strong> ${c.owner}</div></div>`}).join('')||'<div style="text-align:center;color:#9CA3AF;padding:40px">No clients found</div>';
+}
+
+// ─── TASKS ───
+function fTask(f,b){tFlt=f;document.querySelectorAll('#tFilt .fch').forEach(x=>x.classList.remove('on'));b.classList.add('on');rTasks()}
+function rTasks(){
+  let ls=tasks;
+  if(tFlt==='mine')ls=ls.filter(t=>t.to===curU);
+  else if(tFlt==='overdue')ls=ls.filter(t=>t.status!=='Completed'&&dRem(t.due)<0);
+  else if(tFlt==='Blocked')ls=ls.filter(t=>t.status==='Blocked');
+  document.getElementById('tList').innerHTML=ls.map(t=>{const d=dRem(t.due);let dl,dc;if(t.status==='Completed'){dl='Done';dc='ok'}else if(d===null){dl='No date';dc='ok'}else if(d<0){dl=Math.abs(d)+'d overdue';dc='ov'}else if(d<=2){dl=d+'d left';dc='sn'}else{dl=d+'d left';dc='ok'}
+    return`<div class="tkc" onclick='oET("${t.id}")'><div class="tkl"><div class="tkt">${t.desc}</div><div class="tks">${t.client} &middot; ${t.to} &middot; <span class="bg ${stCls(t.status)}" style="padding:1px 5px;font-size:9px">${t.status}</span></div></div><span class="tkd ${dc}">${dl}</span></div>`}).join('')||'<div style="text-align:center;color:#9CA3AF;padding:40px">No tasks found</div>';
+}
+
+// ─── TEAM ───
+function rTeam(){
+  document.getElementById('tmList').innerHTML=TM.map(m=>{const mt=tasks.filter(t=>t.to===m.n),tot=mt.length,dn=mt.filter(t=>t.status==='Completed').length,op=tot-dn,ov=mt.filter(t=>t.status!=='Completed'&&dRem(t.due)<0).length,ac=clients.filter(c=>c.owner===m.n).length;let wl='Free',wc='wf';if(op>=5){wl='Overloaded';wc='wo'}else if(op>=2){wl='Balanced';wc='wbl'}
+    return`<div class="tmc"><div class="av" style="background:${m.c}">${m.n[0]}</div><div class="ti"><div class="tn">${m.n} <span style="font-weight:400;font-size:11px;color:var(--dg)">(${m.r})</span></div><div class="tr">${ac} clients</div><div class="ts"><span class="tst">Open: <strong>${op}</strong></span><span class="tst">Done: <strong>${dn}</strong></span><span class="tst" ${ov>0?'style="color:var(--red)"':''}>Overdue: <strong>${ov}</strong></span></div></div><span class="wb ${wc}">${wl}</span></div>`}).join('');
+}
+
+// ─── PODCAST ───
+function rPods(){
+  document.getElementById('pdList').innerHTML=pods.map(p=>{function sc(s){return s==='Done'?'dn':s==='In Progress'?'wp':'pd'}function si(s){return s==='Done'?'&#10003;':s==='In Progress'?'&#9998;':'&#9744;'}
+    return`<div class="pc"><div class="pcn">${p.client}</div><div class="pcd">${p.comp} &middot; Rec: ${p.rec?fmtD(p.rec):'TBD'} &middot; Editor: ${p.editor}</div><div class="psg"><div class="ps ${sc(p.pre)}">${si(p.pre)} Pre-Analysis</div><div class="ps ${sc(p.recording)}">${si(p.recording)} Recording</div><div class="ps ${sc(p.edit)}">${si(p.edit)} Editing</div><div class="ps ${sc(p.social)}">${si(p.social)} Social Media</div></div>${p.notes?`<div style="font-size:11px;color:var(--dg);margin-top:6px">${p.notes}</div>`:''}</div>`}).join('');
+}
+
+// ─── MODALS ───
+function clMo(e){if(e.target===document.getElementById('moO'))document.getElementById('moO').classList.remove('sh')}
+function shMo(h){document.getElementById('moC').innerHTML='<div class="mh"></div>'+h;document.getElementById('moO').classList.add('sh')}
+function openAdd(){const at=document.querySelector('.tc.on').id;if(at==='tab-task')oAT();else oAC()}
+
+function oAC(){shMo(`<h2>Add New Client</h2>
+<div class="fg"><label class="fl">Client Name</label><input class="fi" id="f-n" placeholder="Full name"></div>
+<div class="fg"><label class="fl">Company</label><input class="fi" id="f-co" placeholder="Company name"></div>
+<div class="fr"><div class="fg"><label class="fl">Contact</label><input class="fi" id="f-ct" placeholder="Email/phone"></div>
+<div class="fg"><label class="fl">Lead Source</label><select class="fs" id="f-src"><option>Referral</option><option>LinkedIn</option><option>Website</option><option>Cold Outreach</option><option>Event</option><option>Partner</option><option>Other</option></select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Owner</label><select class="fs" id="f-ow">${TM.map(t=>`<option ${t.n===curU?'selected':''}>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="f-pr"><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="f-nt" placeholder="Details..."></textarea></div>
+<button class="btn bp" onclick="svAC()">Add Client</button>`)}
+
+function svAC(){const n=document.getElementById('f-n').value.trim(),co=document.getElementById('f-co').value.trim();if(!n||!co)return alert('Name and Company required');const td=new Date().toISOString().split('T')[0];
+  clients.push({id:clients.length+1,name:n,comp:co,contact:document.getElementById('f-ct').value,src:document.getElementById('f-src').value,stage:"1. Invite to Podcast",status:"Not Started",owner:document.getElementById('f-ow').value,pri:document.getElementById('f-pr').value,start:td,end:"",updBy:curU,updDt:td,next:"Send podcast invite",follow:"",notes:document.getElementById('f-nt').value});
+  logA(n,"New Client","—","Added to pipeline");document.getElementById('moO').classList.remove('sh');rAll()}
+
+function oEC(id){const c=clients.find(x=>x.id===id);if(!c)return;
+  shMo(`<h2>${c.name}</h2><div style="font-size:12px;color:var(--dg);margin:-8px 0 14px">${c.comp} &middot; ${c.contact}</div>
+<div class="fr"><div class="fg"><label class="fl">Stage</label><select class="fs" id="e-st">${ST.map(s=>`<option ${s===c.stage?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Status</label><select class="fs" id="e-s">${STATS.map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Owner</label><select class="fs" id="e-o">${TM.map(t=>`<option ${t.n===c.owner?'selected':''}>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="e-p">${PRI.map(p=>`<option ${p===c.pri?'selected':''}>${p}</option>`).join('')}</select></div></div>
+<div class="fg"><label class="fl">Next Action</label><input class="fi" id="e-nx" value="${c.next}"></div>
+<div class="fr"><div class="fg"><label class="fl">Follow-Up</label><input class="fi" id="e-fu" type="date" value="${c.follow}"></div>
+<div class="fg"><label class="fl">Expected End</label><input class="fi" id="e-en" type="date" value="${c.end}"></div></div>
+<div class="fg"><label class="fl">Notes</label><textarea class="fta" id="e-nt">${c.notes}</textarea></div>
+<div class="br"><button class="btn bs" onclick="svEC(${id})">Save</button><button class="btn bo" onclick="document.getElementById('moO').classList.remove('sh')">Cancel</button></div>`)}
+
+function svEC(id){const c=clients.find(x=>x.id===id);const td=new Date().toISOString().split('T')[0];const ns=document.getElementById('e-st').value,nst=document.getElementById('e-s').value,no=document.getElementById('e-o').value,np=document.getElementById('e-p').value;
+  if(c.stage!==ns)logA(c.name,"Stage",c.stage,ns);if(c.status!==nst)logA(c.name,"Status",c.status,nst);if(c.owner!==no)logA(c.name,"Owner",c.owner,no);if(c.pri!==np)logA(c.name,"Priority",c.pri,np);
+  c.stage=ns;c.status=nst;c.owner=no;c.pri=np;c.next=document.getElementById('e-nx').value;c.follow=document.getElementById('e-fu').value;c.end=document.getElementById('e-en').value;c.notes=document.getElementById('e-nt').value;c.updBy=curU;c.updDt=td;save();document.getElementById('moO').classList.remove('sh');rAll()}
+
+function oAT(){shMo(`<h2>Add New Task</h2>
+<div class="fg"><label class="fl">Description</label><input class="fi" id="ft-d" placeholder="What needs to be done?"></div>
+<div class="fr"><div class="fg"><label class="fl">Client</label><select class="fs" id="ft-c">${clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Stage</label><select class="fs" id="ft-st">${ST.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Assign To</label><select class="fs" id="ft-a">${TM.map(t=>`<option>${t.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="ft-p"><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Start Date</label><input class="fi" id="ft-s" type="date"></div>
+<div class="fg"><label class="fl">Due Date</label><input class="fi" id="ft-du" type="date"></div></div>
+<div class="fg"><label class="fl">Comments</label><textarea class="fta" id="ft-cm" placeholder="Details..."></textarea></div>
+<button class="btn bp" onclick="svAT()">Add Task</button>`)}
+
+function svAT(){const d=document.getElementById('ft-d').value.trim();if(!d)return alert('Description required');
+  tasks.push({id:"T-"+String(tasks.length+1).padStart(3,'0'),client:document.getElementById('ft-c').value,stage:document.getElementById('ft-st').value,desc:d,to:document.getElementById('ft-a').value,by:curU,status:"Not Started",pri:document.getElementById('ft-p').value,start:document.getElementById('ft-s').value,due:document.getElementById('ft-du').value,done:"",dep:"",com:document.getElementById('ft-cm').value});
+  logA(document.getElementById('ft-c').value,"New Task","—",d);document.getElementById('moO').classList.remove('sh');rAll()}
+
+function oET(id){const t=tasks.find(x=>x.id===id);if(!t)return;
+  shMo(`<h2>${t.id}: ${t.desc}</h2><div style="font-size:12px;color:var(--dg);margin:-8px 0 14px">${t.client} &middot; By: ${t.by}</div>
+<div class="fr"><div class="fg"><label class="fl">Status</label><select class="fs" id="et-s">${STATS.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Priority</label><select class="fs" id="et-p">${PRI.map(p=>`<option ${p===t.pri?'selected':''}>${p}</option>`).join('')}</select></div></div>
+<div class="fr"><div class="fg"><label class="fl">Assign To</label><select class="fs" id="et-a">${TM.map(m=>`<option ${m.n===t.to?'selected':''}>${m.n}</option>`).join('')}</select></div>
+<div class="fg"><label class="fl">Due Date</label><input class="fi" id="et-du" type="date" value="${t.due}"></div></div>
+<div class="fg"><label class="fl">Comments</label><textarea class="fta" id="et-cm">${t.com}</textarea></div>
+<div class="br"><button class="btn bs" onclick="svET('${t.id}')">Save</button><button class="btn bo" onclick="document.getElementById('moO').classList.remove('sh')">Cancel</button></div>`)}
+
+function svET(id){const t=tasks.find(x=>x.id===id);const ns=document.getElementById('et-s').value,na=document.getElementById('et-a').value;
+  if(t.status!==ns)logA(t.client,"Task Status",t.status,ns);if(t.to!==na)logA(t.client,"Task Assign",t.to,na);
+  t.status=ns;t.pri=document.getElementById('et-p').value;t.to=na;t.due=document.getElementById('et-du').value;t.com=document.getElementById('et-cm').value;if(ns==='Completed')t.done=new Date().toISOString().split('T')[0];save();document.getElementById('moO').classList.remove('sh');rAll()}
+
+function rAll(){rDash();rClients();rTasks();rTeam();rPods()}
+document.getElementById('ddt').textContent=new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+rAll();
+</script>
+</body>
+</html>
